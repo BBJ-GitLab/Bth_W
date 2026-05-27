@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>喂养小蛇 - 给白巧酱的生日贺卡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 50%, #ffffff 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.08),
+                0 2px 10px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 1s ease-out;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 24px;
+            color: #e8a0b4;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        .snake-container {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(180deg, #f0f8e8 0%, #e8f5e9 100%);
+            border-radius: 15px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed #c8e6c9;
+        }
+
+        .snake {
+            position: absolute;
+            font-size: 48px;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: snakeBreathe 2s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes snakeBreathe {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        .snake.hungry {
+            animation: snakeHungry 0.5s ease-in-out infinite;
+        }
+
+        @keyframes snakeHungry {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .snake.happy {
+            animation: snakeHappy 0.5s ease-out;
+        }
+
+        @keyframes snakeHappy {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            25% { transform: translateX(-50%) scale(1.2) rotate(10deg); }
+            50% { transform: translateX(-50%) scale(1) rotate(-10deg); }
+            75% { transform: translateX(-50%) scale(1.1) rotate(5deg); }
+        }
+
+        .food-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .food-item {
+            font-size: 28px;
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #e8c0d0;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: foodFloat 2s ease-in-out infinite;
+        }
+
+        .food-item:hover {
+            transform: scale(1.2);
+            border-color: #e8a0b4;
+        }
+
+        .food-item:active {
+            transform: scale(0.9);
+        }
+
+        .food-item.flying {
+            animation: foodFly 1s ease-in forwards;
+            pointer-events: none;
+        }
+
+        @keyframes foodFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes foodFly {
+            0% { 
+                transform: translate(0, 0) scale(1); 
+                opacity: 1;
+            }
+            50% { 
+                transform: translate(var(--fly-x), var(--fly-y)) scale(0.8); 
+                opacity: 0.8;
+            }
+            100% { 
+                transform: translate(var(--fly-end-x), var(--fly-end-y)) scale(0); 
+                opacity: 0;
+            }
+        }
+
+        .message {
+            background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #c8e6c9;
+            font-size: 14px;
+            color: #5a5a5a;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.hungry {
+            color: #ff9800;
+            border-color: #ffcc80;
+            background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+        }
+
+        .message.happy {
+            color: #4caf50;
+            border-color: #a5d6a7;
+            background: linear-gradient(135deg, #e8f5e9 0%, #e0f7fa 100%);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e8a0b4;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #c9a0a0;
+        }
+
+        .heart {
+            position: fixed;
+            font-size: 16px;
+            animation: heartFloat 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes heartFloat {
+            0% { transform: translateY(0) scale(0); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-80px) scale(1); opacity: 0; }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #e8a0b4 0%, #f0c0d0 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(232, 160, 180, 0.3);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(232, 160, 180, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            color: #757575;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .ribbon {
+            position: absolute;
+            top: -10px;
+            right: 30px;
+            font-size: 20px;
+            animation: ribbonWave 3s ease-in-out infinite;
+        }
+
+        @keyframes ribbonWave {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <span class="ribbon">🎀</span>
+        
+        <h2 class="title">喂养樱桃果冻</h2>
+        
+        <div class="snake-container" id="蛇容器">
+            <span class="snake" id="小蛇">🐍</span>
+        </div>
+        
+        <div class="message" id="消息框">
+            小蛇饿了！快喂它吃东西吧~
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="饱食度">0</div>
+                <div class="stat-label">饱食度</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="快乐值">0</div>
+                <div class="stat-label">快乐值</div>
+            </div>
+        </div>
+        
+        <div class="food-container" id="食物容器">
+            <div class="food-item" data-food="樱桃" data-hunger="20" data-happy="15">🍒</div>
+            <div class="food-item" data-food="樱桃" data-hunger="15" data-happy="10">🍒</div>
+            <div class="food-item" data-food="樱桃" data-hunger="10" data-happy="12">🍒</div>
+            <div class="food-item" data-food="樱桃" data-hunger="30" data-happy="25">🍒</div>
+            <div class="food-item" data-food="樱桃" data-hunger="10" data-happy="20">🍒</div>
+            <div class="food-item" data-food="樱桃" data-hunger="15" data-happy="8">🍒</div>
+        </div>
+        
+        <div class="button-group">
+            <a href="page2.html" class="btn btn-secondary">← 上一页</a>
+            <a href="index.html" class="btn">返回首页</a>
+        </div>
+    </div>
+
+    <script>
+        const 小蛇 = document.getElementById('小蛇');
+        const 消息框 = document.getElementById('消息框');
+        const 饱食度显示 = document.getElementById('饱食度');
+        const 快乐值显示 = document.getElementById('快乐值');
+        const 食物容器 = document.getElementById('食物容器');
+        
+        let 饱食度 = 0;
+        let 快乐值 = 0;
+        let 饥饿计时器;
+
+        function 更新状态() {
+            饱食度显示.textContent = 饱食度;
+            快乐值显示.textContent = 快乐值;
+            
+            if (饱食度 < 30) {
+                小蛇.classList.add('hungry');
+                消息框.classList.add('hungry');
+                消息框.classList.remove('happy');
+                消息框.textContent = '小蛇好饿啊~ 快喂它吃东西！';
+            } else if (饱食度 >= 80) {
+                小蛇.classList.remove('hungry');
+                消息框.classList.remove('hungry');
+                消息框.classList.add('happy');
+                消息框.textContent = '小蛇吃饱了！好开心~ 🥰';
+            } else {
+                小蛇.classList.remove('hungry');
+                消息框.classList.remove('hungry', 'happy');
+                消息框.textContent = '小蛇吃得很满足~';
+            }
+        }
+
+        function 饥饿() {
+            if (饱食度 > 0) {
+                饱食度 = Math.max(0, 饱食度 - 5);
+                快乐值 = Math.max(0, 快乐值 - 2);
+                更新状态();
+            }
+        }
+
+        饥饿计时器 = setInterval(饥饿, 5000);
+
+        食物容器.addEventListener('click', (e) => {
+            if (e.target.classList.contains('food-item') && !e.target.classList.contains('flying')) {
+                const 食物 = e.target;
+                const 饥饿值 = parseInt(食物.dataset.hunger);
+                const 快乐增加 = parseInt(食物.dataset.happy);
+                const 食物名称 = 食物.dataset.food;
+                
+                // 计算飞行路径
+                const 食物位置 = 食物.getBoundingClientRect();
+                const 蛇位置 = 小蛇.getBoundingClientRect();
+                
+                const flyX = (蛇位置.left + 蛇位置.width / 2 - 食物位置.left - 食物位置.width / 2) + 'px';
+                const flyY = (蛇位置.top - 食物位置.top) + 'px';
+                
+                食物.style.setProperty('--fly-x', flyX);
+                食物.style.setProperty('--fly-y', flyY);
+                食物.style.setProperty('--fly-end-x', flyX);
+                食物.style.setProperty('--fly-end-y', flyY);
+                
+                食物.classList.add('flying');
+                
+                // 小蛇开心动画
+                setTimeout(() => {
+                    小蛇.classList.add('happy');
+                    setTimeout(() => {
+                        小蛇.classList.remove('happy');
+                    }, 500);
+                    
+                    // 增加爱心效果
+                    for (let i = 0; i < 3; i++) {
+                        setTimeout(() => {
+                            const heart = document.createElement('span');
+                            heart.className = 'heart';
+                            heart.textContent = '💕';
+                            heart.style.left = (蛇位置.left + Math.random() * 30) + 'px';
+                            heart.style.top = (蛇位置.top - 20) + 'px';
+                            document.body.appendChild(heart);
+                            setTimeout(() => heart.remove(), 1000);
+                        }, i * 100);
+                    }
+                }, 800);
+                
+                // 更新数值
+                setTimeout(() => {
+                    饱食度 = Math.min(100, 饱食度 + 饥饿值);
+                    快乐值 = Math.min(100, 快乐值 + 快乐增加);
+                    更新状态();
+                    
+                    // 重置食物
+                    setTimeout(() => {
+                        食物.classList.remove('flying');
+                    }, 100);
+                }, 900);
+            }
+        });
+
+        更新状态();
+    </script>
+</body>
+</html>
